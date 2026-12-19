@@ -49,6 +49,9 @@ if __name__ == '__main__':
                         help="f-divergence type (GAN, KLD, JSD, etc.).")
 
     args = parser.parse_args()
+    if args.epochs < 26:
+        parser.error("--epochs must be at least 26: the last 25 epochs are used by the two f-GAN fine-tuning phases "
+                     "(5 epochs for D only, then 20 epochs for G and D).")
 
     os.makedirs('checkpoints', exist_ok=True)
     os.makedirs('data', exist_ok=True)
@@ -113,7 +116,7 @@ if __name__ == '__main__':
         G_losses.append(epoch_G_loss / len(train_loader))
 
         # Sauvegarde des modèles périodiquement
-        if epoch % 10 == 0:
+        if epoch % 10 == 0 or epoch == n_epoch_pretrain:
             save_models(G, D, 'checkpoints')
 
     # Charger les poids sauvegardés du générateur et du discriminateur
@@ -135,18 +138,16 @@ if __name__ == '__main__':
             D_loss = D_train_bis(x, G, D, D_optimizer, Q_criterion, V_criterion)
             epoch_D_loss += D_loss
             
-            # Entraînement du Générateur et récupération de la perte
-            epoch_G_loss += G_loss
+            # Le générateur est figé pendant cette phase : seul D est entraîné
 
         save_single_image(epoch, G, device)
         print("D_loss =", D_loss)
-        print("G_loss =", G_loss)
         # Moyenne des pertes pour l'epoch
         D_losses.append(epoch_D_loss / len(train_loader))
-        G_losses.append(epoch_G_loss / len(train_loader))
+        G_losses.append(float('nan'))  # G n'est pas entraîné dans cette phase
 
-        # Sauvegarde des modèles périodiquement
-        if epoch % 5 == 0:
+        # Sauvegarde des modèles à la fin de la phase
+        if epoch == n_epoch_pretrain + 5:
             save_models(G, D, 'checkpoints')
 
     G, D = load_model(G, D, 'checkpoints') 
@@ -181,7 +182,7 @@ if __name__ == '__main__':
         G_losses.append(epoch_G_loss / len(train_loader))
 
         # Sauvegarde des modèles périodiquement
-        if epoch % 10 == 0:
+        if epoch % 10 == 0 or epoch == n_epoch_pretrain + 25:
             save_models(G, D, 'checkpoints')
         
 

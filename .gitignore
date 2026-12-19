@@ -1,0 +1,6 @@
+__pycache__/
+data/
+generated_images/
+training_loss_graph.png
+samples/
+grid/

@@ -61,8 +61,8 @@ Before starting, ensure you have the following dependencies installed:
 ### 1. Clone the Repository  
 Clone this repository to your local directory using the following command:  
 ```bash
-git clone https://github.com/FChen-Lab/mnist-fgan.git
-cd mnist-fgan
+git clone https://github.com/f-chen88/mnist-f-gans-project.git
+cd mnist-f-gans-project
 ```
 
 ### 2. Create a Virtual Environment (Optional but Recommended)
@@ -121,7 +121,7 @@ python TrainBIS.py --epochs 50 --lr 0.0002 --batch_size 64 --divergence KLD
 ```
 Arguments:
 
---epochs: Number of training epochs.
+--epochs: Number of training epochs (at least 26). The first `epochs - 25` epochs pretrain a standard GAN, then 5 epochs fine-tune the discriminator alone with the f-divergence loss, and the last 20 epochs fine-tune both networks.
 
 --lr : The learning rate to use for training.
 
